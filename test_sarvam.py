@@ -1,33 +1,21 @@
-import os
-from sarvamai import SarvamAI
+
+from src.sarvam_transcription import SarvamTranscriber
 
 audio_path = "input/videotam.wav"
 
-api_key = os.getenv("SARVAM_API_KEY")
+transcriber = SarvamTranscriber()
 
-if not api_key:
-    raise ValueError("SARVAM_API_KEY is not set.")
+transcript, response = transcriber.transcribe(audio_path)
 
-client = SarvamAI(
-    api_subscription_key=api_key
-)
+print("========== RECAP SARVAM TRANSCRIPTION ==========")
 
-print("========== SARVAM ASR ==========")
+print("\nTranscript:\n")
 
-with open(audio_path, "rb") as audio_file:
-    response = client.speech_to_text.transcribe(
-        file=audio_file,
-        model="saaras:v3",
-        language_code="ta-IN",
-        mode="codemix",
-        with_timestamps=True
+for segment in transcript:
+    print(
+        f"{segment['start']:.2f}s → "
+        f"{segment['end']:.2f}s : "
+        f"{segment['text']}"
     )
 
-print("\nTranscript:")
-print(response.transcript)
-
-print("\nLanguage:")
-print(response.language_code)
-
-print("\nTimestamps:")
-print(response.timestamps)
+print("\nTotal timestamp entries:", len(transcript))
